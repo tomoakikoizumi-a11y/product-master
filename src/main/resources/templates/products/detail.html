@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('商品詳細')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-5" style="max-width: 820px;" th:object="${product}">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">商品詳細</h1>
+        <div class="d-flex gap-2" th:if="${isAdmin}">
+            <a th:href="@{/products/{id}/edit(id=*{id})}" class="btn btn-primary">編集</a>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                削除
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <table class="table mb-0 detail-table">
+            <tbody>
+            <tr><th>商品コード</th><td class="font-monospace" th:text="*{productCode}"></td></tr>
+            <tr><th>商品名</th><td th:text="*{productName}"></td></tr>
+            <tr><th>カテゴリ</th><td th:text="*{category.label}"></td></tr>
+            <tr><th>単価</th><td th:text="${#numbers.formatInteger(product.unitPrice, 1, 'COMMA')} + ' 円'"></td></tr>
+            <tr><th>在庫数</th><td th:text="${#numbers.formatInteger(product.stock, 1, 'COMMA')} + ' 個'"></td></tr>
+            <tr><th>説明</th><td class="pre-wrap" th:text="*{description} ?: '（なし）'"></td></tr>
+            <tr><th>状態</th><td>
+                <span th:if="*{active}" class="badge text-bg-success">有効</span>
+                <span th:unless="*{active}" class="badge text-bg-light border">無効</span>
+            </td></tr>
+            <tr><th>登録日時 / 登録者</th>
+                <td class="small" th:text="${#temporals.format(product.createdAt, 'yyyy/MM/dd HH:mm:ss')} + ' / ' + *{createdBy}"></td></tr>
+            <tr><th>更新日時 / 更新者</th>
+                <td class="small" th:text="${#temporals.format(product.updatedAt, 'yyyy/MM/dd HH:mm:ss')} + ' / ' + *{updatedBy}"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{/products}" class="btn btn-outline-secondary">一覧へ戻る</a>
+    </div>
+
+    <!-- 削除確認ダイアログ -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true"
+         th:if="${isAdmin}">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" th:action="@{/products/{id}/delete(id=*{id})}" method="post">
+                <input type="hidden" name="version" th:value="*{version}">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="deleteModalLabel">削除の確認</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                </div>
+                <div class="modal-body">
+                    商品「<span th:text="*{productCode} + ' ' + *{productName}"></span>」を削除します。よろしいですか？
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">キャンセル</button>
+                    <button type="submit" class="btn btn-danger" data-once>削除する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

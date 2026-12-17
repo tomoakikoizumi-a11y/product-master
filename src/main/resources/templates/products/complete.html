@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('完了')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-5" style="max-width: 820px;">
+    <h1 class="h3 mb-3" th:text="${action == '登録'} ? '商品登録' : '商品編集'">商品登録</h1>
+    <ol th:replace="~{products/steps :: steps(3)}"></ol>
+
+    <div class="card shadow-sm text-center">
+        <div class="card-body py-5">
+            <div class="display-6 text-success mb-3">✓</div>
+            <p class="fs-5 mb-1" th:text="${action} + 'が完了しました。'">登録が完了しました。</p>
+            <p class="text-muted">
+                <span class="font-monospace" th:text="${completedProductCode}"></span>
+                <span th:text="${completedProductName}"></span>
+            </p>
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                <a th:href="@{/products/{id}(id=${completedProductId})}" class="btn btn-outline-primary">詳細を見る</a>
+                <a th:href="@{/products/new}" class="btn btn-outline-primary">続けて登録する</a>
+                <a th:href="@{/products}" class="btn btn-primary">一覧へ戻る</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

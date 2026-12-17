@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('アクセス権限がありません')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container text-center py-5">
+    <div class="display-4 text-muted mb-3">403</div>
+    <h1 class="h4 mb-3">アクセス権限がありません</h1>
+    <p class="text-muted" th:text="${message} ?: 'この操作を行う権限がありません。管理者アカウントでログインしてください。'">この操作を行う権限がありません。管理者アカウントでログインしてください。</p>
+    <a th:href="@{/products}" class="btn btn-primary mt-3">商品一覧へ戻る</a>
+</main>
+</body>
+</html>

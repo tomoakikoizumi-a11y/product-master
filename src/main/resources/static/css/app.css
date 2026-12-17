@@ -1,0 +1,13 @@
+body { background-color: #f5f7fa; }
+.detail-table th { width: 30%; background-color: #f8f9fa; font-weight: 600; }
+.pre-wrap { white-space: pre-wrap; }
+thead th a:hover { color: var(--bs-primary) !important; }
+
+/* 入力 → 確認 → 完了 のステップ表示 */
+.steps { display: flex; list-style: none; padding: 0; gap: .5rem; }
+.steps li {
+    flex: 1; text-align: center; padding: .5rem; border-radius: .375rem;
+    background: #e9ecef; color: #6c757d; font-weight: 600; font-size: .9rem;
+}
+.steps li.active { background: var(--bs-primary); color: #fff; }
+.steps li.done { background: #cfe2ff; color: var(--bs-primary); }

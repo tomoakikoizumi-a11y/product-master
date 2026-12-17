@@ -1,0 +1,13 @@
+# テスト用設定: PostgreSQLが無くても実行できるよう、H2(PostgreSQL互換モード)を使用
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  messages:
+    basename: messages,ValidationMessages
+    encoding: UTF-8

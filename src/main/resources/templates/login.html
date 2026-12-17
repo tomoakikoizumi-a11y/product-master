@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('ログイン')}"></head>
+<body class="bg-light">
+<main class="container">
+    <div class="row justify-content-center" style="margin-top: 10vh;">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 text-center mb-4 fw-bold text-primary">商品マスター管理</h1>
+
+                    <div class="alert alert-danger py-2" th:if="${param.error}">
+                        ユーザーIDまたはパスワードが正しくありません。
+                    </div>
+                    <div class="alert alert-info py-2" th:if="${param.logout}">
+                        ログアウトしました。
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">ユーザーID</label>
+                            <input type="text" id="username" name="username" class="form-control" required autofocus>
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">パスワード</label>
+                            <input type="password" id="password" name="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">ログイン</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card mt-3 border-0 bg-transparent">
+                <div class="card-body small text-muted">
+                    <div class="fw-bold mb-1">デモ用アカウント</div>
+                    <div>管理者（登録・編集・削除可）: admin / admin123</div>
+                    <div>一般（参照のみ）: user / user123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

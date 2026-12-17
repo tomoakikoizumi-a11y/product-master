@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<body>
+<!-- 入力 → 確認 → 完了 の進捗表示 -->
+<ol th:fragment="steps(current)" class="steps mb-4">
+    <li th:classappend="${current == 1} ? 'active' : 'done'">1. 入力</li>
+    <li th:classappend="${current == 2} ? 'active' : (${current > 2} ? 'done')">2. 確認</li>
+    <li th:classappend="${current == 3} ? 'active'">3. 完了</li>
+</ol>
+</body>
+</html>

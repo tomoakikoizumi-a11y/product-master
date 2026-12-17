@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head(${productForm.createMode} ? '商品登録' : '商品編集')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-5" style="max-width: 820px;">
+    <h1 class="h3 mb-3" th:text="${productForm.createMode} ? '商品登録' : '商品編集'">商品登録</h1>
+    <ol th:replace="~{products/steps :: steps(1)}"></ol>
+
+    <div class="alert alert-danger" th:if="${#fields.hasErrors('${productForm.*}')}">
+        入力内容に誤りがあります。赤字の項目を確認してください。
+    </div>
+
+    <form th:object="${productForm}" method="post" novalidate
+          th:action="${productForm.createMode} ? @{/products/new/confirm} : @{/products/{id}/edit/confirm(id=*{id})}">
+        <input type="hidden" th:field="*{version}" th:unless="${productForm.createMode}">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="row mb-3">
+                    <label for="productCode" class="col-sm-3 col-form-label">
+                        商品コード <span class="badge text-bg-danger" th:if="${productForm.createMode}">必須</span>
+                    </label>
+                    <div class="col-sm-5">
+                        <input type="text" th:field="*{productCode}" class="form-control font-monospace"
+                               th:errorclass="is-invalid" maxlength="7" placeholder="例: FD-0101"
+                               th:readonly="${!productForm.createMode}"
+                               th:classappend="${!productForm.createMode} ? 'form-control-plaintext'">
+                        <div class="invalid-feedback" th:errors="*{productCode}"></div>
+                        <div class="form-text" th:if="${productForm.createMode}">英大文字2桁-数字4桁。登録後は変更できません。</div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="productName" class="col-sm-3 col-form-label">
+                        商品名 <span class="badge text-bg-danger">必須</span>
+                    </label>
+                    <div class="col-sm-9">
+                        <input type="text" th:field="*{productName}" class="form-control" th:errorclass="is-invalid"
+                               maxlength="100">
+                        <div class="invalid-feedback" th:errors="*{productName}"></div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="category" class="col-sm-3 col-form-label">
+                        カテゴリ <span class="badge text-bg-danger">必須</span>
+                    </label>
+                    <div class="col-sm-5">
+                        <select th:field="*{category}" class="form-select" th:errorclass="is-invalid">
+                            <option value="">選択してください</option>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{category}"></div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="unitPrice" class="col-sm-3 col-form-label">
+                        単価 <span class="badge text-bg-danger">必須</span>
+                    </label>
+                    <div class="col-sm-5">
+                        <div class="input-group has-validation">
+                            <input type="number" th:field="*{unitPrice}" class="form-control text-end"
+                                   th:errorclass="is-invalid" min="0" max="9999999">
+                            <span class="input-group-text">円</span>
+                            <div class="invalid-feedback" th:errors="*{unitPrice}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="stock" class="col-sm-3 col-form-label">
+                        在庫数 <span class="badge text-bg-danger">必須</span>
+                    </label>
+                    <div class="col-sm-5">
+                        <div class="input-group has-validation">
+                            <input type="number" th:field="*{stock}" class="form-control text-end"
+                                   th:errorclass="is-invalid" min="0" max="999999">
+                            <span class="input-group-text">個</span>
+                            <div class="invalid-feedback" th:errors="*{stock}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="description" class="col-sm-3 col-form-label">説明</label>
+                    <div class="col-sm-9">
+                        <textarea th:field="*{description}" class="form-control" th:errorclass="is-invalid"
+                                  rows="4" maxlength="500" data-counter="descriptionCounter"></textarea>
+                        <div class="invalid-feedback" th:errors="*{description}"></div>
+                        <div class="form-text text-end"><span id="descriptionCounter">0</span> / 500文字</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3 col-form-label">状態</div>
+                    <div class="col-sm-9 pt-2">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" th:field="*{active}">
+                            <label class="form-check-label" th:for="${#ids.prev('active')}">有効（販売中）</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a th:href="${productForm.createMode} ? @{/products} : @{/products/{id}(id=*{id})}"
+               class="btn btn-outline-secondary">キャンセル</a>
+            <button type="submit" class="btn btn-primary px-5">確認画面へ</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

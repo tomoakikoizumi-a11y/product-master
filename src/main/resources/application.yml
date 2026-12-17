@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: product-master
+  datasource:
+    # 環境変数で上書き可能（例: DB_URL=jdbc:postgresql://db-server:5432/master_db）
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/master_db}
+    username: ${DB_USERNAME:master_app}
+    password: ${DB_PASSWORD:master_app}
+  jpa:
+    # テーブル定義はFlywayで管理し、JPAはエンティティとの整合性チェックのみ行う
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+  messages:
+    basename: messages,ValidationMessages
+    encoding: UTF-8
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  error:
+    whitelabel:
+      enabled: false
+
+logging:
+  level:
+    com.portfolio.master: DEBUG

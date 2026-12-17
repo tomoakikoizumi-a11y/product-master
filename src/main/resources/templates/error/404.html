@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('ページが見つかりません')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container text-center py-5">
+    <div class="display-4 text-muted mb-3">404</div>
+    <h1 class="h4 mb-3">ページが見つかりません</h1>
+    <p class="text-muted" th:text="${message} ?: 'お探しのページ、または商品は存在しないか削除されています。'">お探しのページ、または商品は存在しないか削除されています。</p>
+    <a th:href="@{/products}" class="btn btn-primary mt-3">商品一覧へ戻る</a>
+</main>
+</body>
+</html>

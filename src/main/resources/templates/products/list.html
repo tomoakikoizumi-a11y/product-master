@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('商品一覧')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">商品一覧</h1>
+        <a th:if="${isAdmin}" th:href="@{/products/new}" class="btn btn-primary">＋ 新規登録</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <!-- 検索条件 -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-white fw-bold">検索条件</div>
+        <div class="card-body">
+            <form th:action="@{/products}" th:object="${searchForm}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label for="productCode" class="form-label">商品コード</label>
+                    <input type="text" th:field="*{productCode}" class="form-control" placeholder="前方一致 例: FD">
+                </div>
+                <div class="col-md-3">
+                    <label for="productName" class="form-label">商品名</label>
+                    <input type="text" th:field="*{productName}" class="form-control" placeholder="部分一致 例: ノート">
+                </div>
+                <div class="col-md-2">
+                    <label for="category" class="form-label">カテゴリ</label>
+                    <select th:field="*{category}" class="form-select">
+                        <option value="">すべて</option>
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="active" class="form-label">状態</label>
+                    <select th:field="*{active}" class="form-select">
+                        <option value="">すべて</option>
+                        <option value="true">有効</option>
+                        <option value="false">無効</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">検索</button>
+                    <a th:href="@{/products}" class="btn btn-outline-secondary flex-fill">クリア</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 検索結果 -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="text-muted small">
+            <span th:text="${page.totalElements}">0</span> 件中
+            <span th:text="${page.totalElements == 0} ? 0 : ${page.number * page.size + 1}">1</span>〜<span
+                th:text="${page.number * page.size + page.numberOfElements}">10</span> 件を表示
+        </div>
+        <a th:href="@{${csvUrl}}" class="btn btn-outline-success btn-sm">CSV出力</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th th:replace="~{:: sortHeader('productCode', '商品コード', '')}"></th>
+                    <th th:replace="~{:: sortHeader('productName', '商品名', '')}"></th>
+                    <th th:replace="~{:: sortHeader('category', 'カテゴリ', '')}"></th>
+                    <th th:replace="~{:: sortHeader('unitPrice', '単価', 'text-end')}"></th>
+                    <th th:replace="~{:: sortHeader('stock', '在庫数', 'text-end')}"></th>
+                    <th class="text-center">状態</th>
+                    <th th:replace="~{:: sortHeader('updatedAt', '更新日時', '')}"></th>
+                    <th class="text-center" style="width: 1%;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${page.empty}">
+                    <td colspan="8" class="text-center text-muted py-5">該当する商品はありません。</td>
+                </tr>
+                <tr th:each="p : ${page.content}">
+                    <td><a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.productCode}" class="font-monospace"></a></td>
+                    <td th:text="${p.productName}"></td>
+                    <td><span class="badge text-bg-secondary" th:text="${p.category.label}"></span></td>
+                    <td class="text-end" th:text="${#numbers.formatInteger(p.unitPrice, 1, 'COMMA')} + ' 円'"></td>
+                    <td class="text-end" th:classappend="${p.stock == 0} ? 'text-danger fw-bold'"
+                        th:text="${#numbers.formatInteger(p.stock, 1, 'COMMA')}"></td>
+                    <td class="text-center">
+                        <span th:if="${p.active}" class="badge text-bg-success">有効</span>
+                        <span th:unless="${p.active}" class="badge text-bg-light border">無効</span>
+                    </td>
+                    <td class="small text-muted" th:text="${#temporals.format(p.updatedAt, 'yyyy/MM/dd HH:mm')}"></td>
+                    <td class="text-nowrap">
+                        <a th:href="@{/products/{id}(id=${p.id})}" class="btn btn-sm btn-outline-secondary">詳細</a>
+                        <a th:if="${isAdmin}" th:href="@{/products/{id}/edit(id=${p.id})}"
+                           class="btn btn-sm btn-outline-primary">編集</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ページング -->
+    <nav th:if="${page.totalPages > 1}" class="mt-3" aria-label="ページ移動">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                <a class="page-link" th:href="@{${pageUrl}(page=${page.number - 1})}">前へ</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                th:classappend="${i == page.number} ? 'active'">
+                <a class="page-link" th:href="@{${pageUrl}(page=${i})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                <a class="page-link" th:href="@{${pageUrl}(page=${page.number + 1})}">次へ</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<!-- ソート可能な列見出し（同じ列をクリックすると昇順⇔降順を切り替え） -->
+<th:block th:remove="all">
+    <th th:fragment="sortHeader(prop, label, cls)" class="text-nowrap" th:classappend="${cls}"
+        th:with="isCurrent=${sortProperty == prop},
+                 nextDir=${isCurrent and sortDirection == 'asc'} ? 'desc' : 'asc'">
+        <a class="text-decoration-none text-reset text-nowrap"
+           th:href="@{${searchUrl}(sort=${prop + ',' + nextDir})}">
+            <span th:text="${label}"></span>
+            <span th:if="${isCurrent}" th:text="${sortDirection == 'asc'} ? '▲' : '▼'" class="small text-primary"></span>
+        </a>
+    </th>
+</th:block>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

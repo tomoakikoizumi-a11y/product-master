@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head th:replace="~{fragments/layout :: head('システムエラー')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container text-center py-5">
+    <div class="display-4 text-muted mb-3">500</div>
+    <h1 class="h4 mb-3">システムエラー</h1>
+    <p class="text-muted" th:text="${message} ?: '申し訳ありません。処理中にエラーが発生しました。時間をおいて再度お試しください。'">申し訳ありません。処理中にエラーが発生しました。時間をおいて再度お試しください。</p>
+    <a th:href="@{/products}" class="btn btn-primary mt-3">商品一覧へ戻る</a>
+</main>
+</body>
+</html>

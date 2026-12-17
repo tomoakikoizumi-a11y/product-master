@@ -7,3 +7,6 @@ target/
 .project
 .DS_Store
 *.log
+
+# ローカルにダウンロードしたTomcat
+tomcat/

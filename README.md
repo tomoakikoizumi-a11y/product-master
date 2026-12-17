@@ -16,7 +16,7 @@ Java / Spring Boot / Tomcat / PostgreSQL で作成した、業務システムの
 | DBマイグレーション | Flyway |
 | 画面 | Thymeleaf / Bootstrap 5 |
 | テスト | JUnit 5 / Mockito / Spring MockMvc / H2（テスト時のみ） |
-| ビルド | Maven |
+| ビルド | Maven（Maven Wrapper 同梱） |
 
 ## 機能一覧
 
@@ -77,7 +77,6 @@ Java / Spring Boot / Tomcat / PostgreSQL で作成した、業務システムの
 | ソフト | 入手先 |
 |---|---|
 | JDK 21 | https://adoptium.net/ （Eclipse Temurin 21） |
-| Maven 3.9 以上 | https://maven.apache.org/download.cgi （IntelliJ IDEA / Eclipse 付属のものでも可） |
 | PostgreSQL 16 以上 | https://www.postgresql.org/download/ |
 
 **PostgreSQL のインストール**
@@ -88,7 +87,7 @@ Java / Spring Boot / Tomcat / PostgreSQL で作成した、業務システムの
 ### 2. データベースの作成
 
 ```bash
-# Windowsは「SQL Shell (psql)」またはコマンドプロンプトで実行
+# Windows は scripts\windows\1_setup-db.bat をダブルクリックでも可
 psql -U postgres -f setup/create_database.sql
 ```
 
@@ -98,7 +97,7 @@ psql -U postgres -f setup/create_database.sql
 ### 3. 起動
 
 ```bash
-mvn spring-boot:run
+mvnw.cmd spring-boot:run      # Mac / Linux は ./mvnw spring-boot:run
 ```
 
 ブラウザで http://localhost:8080 を開き、以下のデモ用アカウントでログインします。
@@ -113,24 +112,63 @@ DBの接続先は環境変数で変更できます（`DB_URL` / `DB_USERNAME` / 
 ### 4. テスト
 
 ```bash
-mvn test
+mvnw.cmd test      # Mac / Linux は ./mvnw test
 ```
 
-## Tomcat へのデプロイ
+## Windows のローカル Tomcat で起動する
 
-### 組み込みTomcatで起動（java -jar）
+`scripts\windows` のバッチファイルで、プロジェクト内に Tomcat 11 を用意してデプロイ・起動できます。
+Maven は Maven Wrapper（`mvnw.cmd`）を使うため、別途インストールは不要です（JDK 21 と PostgreSQL は必要）。
+
+### 初回だけ行うこと
+
+| 手順 | 実行するファイル | 内容 |
+|---|---|---|
+| 1 | `scripts\windows\1_setup-db.bat` | PostgreSQL にユーザー `master_app` とデータベース `master_db` を作成（postgres ユーザーのパスワードを聞かれます） |
+| 2 | `scripts\windows\2_setup-tomcat.bat` | Tomcat 11 をダウンロードしてプロジェクト内の `tomcat` フォルダに展開し、起動オプション（setenv.bat）を設定 |
+
+### 起動・停止
+
+| 操作 | 実行するファイル | 内容 |
+|---|---|---|
+| ビルドして起動 | `scripts\windows\run-local.bat` | 下の3と4をまとめて実行 |
+| 3. ビルド・デプロイ | `scripts\windows\3_build-deploy.bat` | WAR を作成して Tomcat の `webapps` に配置（起動中なら自動で再読み込み） |
+| 4. 起動 | `scripts\windows\4_start-tomcat.bat` | Tomcat をこのウィンドウで起動し、20秒後にブラウザで http://localhost:8080/product-master/ を開く |
+| 停止 | `Ctrl + C`、または `scripts\windows\stop-tomcat.bat` | |
+
+ポート番号・DB の接続先・Tomcat のバージョンは `scripts\windows\config.bat` で変更できます。
+Tomcat の JVM オプション（メモリ・文字コード・タイムゾーン）は `tomcat-config\setenv.bat` で設定しています。
+
+```
+product-master
+├── scripts\windows      起動用バッチファイル
+├── tomcat-config        Tomcat の設定（setenv.bat / setenv.sh）
+└── tomcat               2_setup-tomcat.bat が作成（Git 管理外）
+    └── apache-tomcat-11.0.30
+        ├── bin\setenv.bat
+        ├── logs           ログ（catalina.yyyy-mm-dd.log など）
+        └── webapps\product-master.war
+```
+
+### IDE から起動する場合
+
+- **Eclipse（Pleiades）**：「サーバー」ビューで Tomcat 11 を追加 → プロジェクトを右クリック →「実行」→「サーバーで実行」。DB の接続先を変える場合は、サーバーの起動構成の「環境」タブに `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` を追加します。
+- **IntelliJ IDEA Ultimate**：「実行構成の編集」→「Tomcat Server」→「Local」を追加し、Application server に `tomcat\apache-tomcat-11.0.30` を指定 → Deployment タブで `product-master:war` を追加（アプリケーションコンテキスト `/product-master`）。
+- **IntelliJ IDEA Community / VS Code**：Tomcat 連携が無いため、`ProductMasterApplication` を実行して組み込み Tomcat で起動してください（http://localhost:8080/）。
+
+### 組み込み Tomcat で起動する場合（java -jar）
 
 ```bash
-mvn package
-java -jar target/product-master.war
+mvnw.cmd package
+java -jar target\product-master.war
 ```
 
-### 外部の Tomcat にデプロイ
+### Mac / Linux の Tomcat にデプロイする場合
 
 1. Tomcat 11 を https://tomcat.apache.org/ からダウンロードして展開
-2. `mvn package` で作成した `target/product-master.war` を Tomcat の `webapps` フォルダにコピー
-3. `bin/startup.bat`（Mac/Linuxは `bin/startup.sh`）で Tomcat を起動
-4. http://localhost:8080/product-master を開く
+2. `tomcat-config/setenv.sh` を Tomcat の `bin` にコピー
+3. `./mvnw package` で作成した `target/product-master.war` を `webapps` にコピー
+4. `bin/startup.sh` で起動し、http://localhost:8080/product-master/ を開く
 
 ※ Spring Boot 4 は Jakarta EE 11 対応のため、Tomcat 11 以上が必要です。
 
